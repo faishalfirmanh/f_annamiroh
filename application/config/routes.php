@@ -25,7 +25,7 @@
 |
 | There area two reserved routes:
 |
-|	$route['default_controller'] = 'welcome';
+|      $route['default_controller'] = 'welcome';
 |
 | This route indicates which controller class should be loaded if the
 | URI contains no data. In the above example, the "welcome" class
@@ -38,6 +38,8 @@
 |
 */
 
+$route['jamaahlinkshare/surat_izin'] = 'JamaahLinkShare/surat_izin';
+$route['jamaahlinkshare/suratvaksin'] = 'JamaahLinkShare/suratVaksin';
 $route['default_controller'] = "home";
 $route['404_override'] = 'user/no';
 

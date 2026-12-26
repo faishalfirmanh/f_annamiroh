@@ -14,7 +14,7 @@ class JamaahLinkShare extends CI_Controller
     {
         parent::__construct();
 
-        // 2. Load Library Wajib
+        // Load library, helper, dan model yang diperlukan.
         $this->load->database();
         $this->load->helper('url');
         $this->load->library('session');
@@ -37,6 +37,46 @@ class JamaahLinkShare extends CI_Controller
         // ============================================================
 
         // Daftar method yang HARUS return JSON mentah (tanpa template)
+       // $json_methods = array(
+        //    'search_jamaah',
+         //   'get_alamat_jamaah',
+          //  'pembayaran',
+           // 'login_api',
+          //  'listPaketAgen',
+         //   'listTransaksiByPaket',
+       // );
+
+        // Deteksi method yang sedang dipanggil
+        //$current_method = $this->router->fetch_method();
+
+        // Deteksi request AJAX (jQuery.ajax otomatis kirim header X-Requested-With)
+        //$is_ajax = $this->input->is_ajax_request();
+
+        // Skip _init() jika: request AJAX ATAU method ada di daftar JSON
+       // $skip_init = $is_ajax || in_array($current_method, $json_methods, true);
+
+       // if (!$skip_init) {
+        //    $this->_init();
+       // }
+
+        // Daftar method untuk jamaah eksternal dan halaman publik.
+        $external_methods = array(
+            'index',
+            'logout_api',
+            'login_api',
+            'view_add_payment',
+            'save_payment_jamaah',
+            'dashboard',
+            'pembayaran',
+            'listPaketAgen',
+            'listTransaksiByPaket',
+            'saveBuktiTransfer',
+            'submitEditData',
+            'formJamaahLink',
+            'jamaahUUID',
+        );
+
+        // Daftar endpoint yang menghasilkan JSON/AJAX.
         $json_methods = array(
             'search_jamaah',
             'get_alamat_jamaah',
@@ -46,18 +86,39 @@ class JamaahLinkShare extends CI_Controller
             'listTransaksiByPaket',
         );
 
-        // Deteksi method yang sedang dipanggil
-        $current_method = $this->router->fetch_method();
+        // Endpoint unduhan admin: wajib login, tetapi tanpa template.
+        $download_methods = array(
+            'download_surat_izin',
+            'downloadSuratVaksin',
+        );
 
-        // Deteksi request AJAX (jQuery.ajax otomatis kirim header X-Requested-With)
+        $current_method = $this->router->fetch_method();
         $is_ajax = $this->input->is_ajax_request();
 
-        // Skip _init() jika: request AJAX ATAU method ada di daftar JSON
-        $skip_init = $is_ajax || in_array($current_method, $json_methods, true);
-
-        if (!$skip_init) {
-            $this->_init();
+        // Halaman/endpoint jamaah eksternal tidak memakai menu admin.
+        if (in_array($current_method, $external_methods, true)) {
+            return;
         }
+
+        // Semua method selain daftar eksternal wajib login admin.
+        if ($this->session->userdata('login') !== TRUE) {
+            redirect('login');
+            return;
+        }
+
+        // Unduhan admin tidak membutuhkan template.
+        if (in_array($current_method, $download_methods, true)) {
+            return;
+        }
+
+        // AJAX/JSON admin tidak membutuhkan template.
+        if ($is_ajax || in_array($current_method, $json_methods, true)) {
+            return;
+        }
+
+        // Halaman admin biasa memakai template dan menu.
+        $this->_init();
+
     }
 
     private function _init()
