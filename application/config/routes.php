@@ -40,6 +40,7 @@
 
 $route['jamaahlinkshare/surat_izin'] = 'JamaahLinkShare/surat_izin';
 $route['jamaahlinkshare/suratvaksin'] = 'JamaahLinkShare/suratVaksin';
+$route['jamaahlinkshare/(.+)'] = 'JamaahLinkShare/$1';
 $route['default_controller'] = "home";
 $route['404_override'] = 'user/no';
 
